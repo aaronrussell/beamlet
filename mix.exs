@@ -4,7 +4,7 @@ defmodule Beamlet.MixProject do
   @name "Beamlet"
   @description "An Elixir server that AI agents build from the inside, over MCP."
   @version "0.1.1"
-  @source_url "https://github.com/aaronrussell/beamlet"
+  @source_url "https://tangled.org/aaronrussell.dev/beamlet"
 
   def project do
     [
@@ -81,7 +81,7 @@ defmodule Beamlet.MixProject do
       maintainers: ["Aaron Russell"],
       files: ~w(lib priv/repo priv/static .formatter.exs mix.exs CHANGELOG.md LICENSE README.md),
       links: %{
-        "GitHub" => @source_url
+        "Source" => @source_url
       }
     ]
   end
@@ -91,6 +91,7 @@ defmodule Beamlet.MixProject do
       main: "getting-started",
       source_url: @source_url,
       source_ref: "v#{@version}",
+      source_url_pattern: "#{@source_url}/blob/v#{@version}/%{path}#L%{line}",
       homepage_url: @source_url,
       extras: [
         "CHANGELOG.md",

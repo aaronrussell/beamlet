@@ -80,7 +80,7 @@ defmodule Beamlet.Router do
   OAuth secrets out of the request log.
 
   The standalone server's
-  [endpoint](https://github.com/aaronrussell/beamlet/blob/main/server/lib/beamlet_server/endpoint.ex)
+  [endpoint](https://tangled.org/aaronrussell.dev/beamlet/blob/main/server/lib/beamlet_server/endpoint.ex)
   is a worked example.
 
   > #### Nothing may fetch the session before the forward {: .warning}

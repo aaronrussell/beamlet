@@ -4,6 +4,10 @@ Beamlet is an Elixir server that your AI agent builds from the inside. Ask for a
 
 You talk to your beamlet from an AI client such as Claude, ChatGPT or Claude Code, connected over MCP. The agent's code, data and pages all live in one directory on the server.
 
+> #### Beamlet's source has moved to Tangled {: .info}
+>
+> GitHub has suspended the maintainer's account, so the repository now lives at [tangled.org/aaronrussell.dev/beamlet](https://tangled.org/aaronrussell.dev/beamlet). Releases continue on Hex as before. Whether the move is permanent is not yet decided.
+
 ## A quick look
 
 Start a chat and ask:
