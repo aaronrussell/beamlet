@@ -22,8 +22,10 @@ context/             design notes
 guides/              the hexdocs extras: the operator's guides,
                      with their images under assets/
 Dockerfile           builds and runs the server; context is the repo root
-.github/workflows/   ci.yml on main and PRs, release.yml on a
-                     version tag
+.tangled/workflows/  ci.yml on main and PRs: the library and the
+                     server as two workflows
+.github/workflows/   release.yml on a version tag, and the old
+                     ci.yml it calls
 ```
 
 Two audiences, two surfaces: `Host.*` is what agent code reads and calls; `Beamlet.*` is what the operator and the embedding host use. Keep them apart.

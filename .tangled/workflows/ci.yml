@@ -1,0 +1,62 @@
+# The library and the server run as two workflows, side by side,
+# because each must finish inside Tangled's five-minute limit.
+#
+# These are `mix precommit`'s steps as checks, without the stylesheet
+# rebuild: the tailwind binary the tailwind package downloads is built
+# for a glibc layout that NixOS does not have.
+workflows:
+  beamlet:
+    when:
+      - event: [push, pull_request]
+        branch: main
+    engine: microvm
+    image: nixos
+    dependencies:
+      - unstable#beam.packages.erlang_29.elixir_1_20
+      - git
+    environment:
+      MIX_ENV: test
+      LANG: C.UTF-8
+    steps:
+      - name: Install Hex and Rebar
+        command: mix local.hex --force && mix local.rebar --force
+      - name: Fetch deps
+        command: mix deps.get
+      - name: Audit deps
+        command: mix hex.audit
+      - name: Compile
+        command: mix compile --warnings-as-errors
+      - name: Check for unused deps
+        command: mix deps.unlock --check-unused
+      - name: Check formatting
+        command: mix format --check-formatted
+      - name: Test
+        command: mix test
+
+  server:
+    when:
+      - event: [push, pull_request]
+        branch: main
+    engine: microvm
+    image: nixos
+    dependencies:
+      - unstable#beam.packages.erlang_29.elixir_1_20
+      - git
+    environment:
+      MIX_ENV: test
+      LANG: C.UTF-8
+    steps:
+      - name: Install Hex and Rebar
+        command: mix local.hex --force && mix local.rebar --force
+      - name: Fetch deps
+        command: cd server && mix deps.get
+      - name: Audit deps
+        command: cd server && mix hex.audit
+      - name: Compile
+        command: cd server && mix compile --warnings-as-errors
+      - name: Check for unused deps
+        command: cd server && mix deps.unlock --check-unused
+      - name: Check formatting
+        command: cd server && mix format --check-formatted
+      - name: Test
+        command: cd server && mix test
