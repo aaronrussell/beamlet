@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-08
+
 ### Changed
 
 - The source has moved to Tangled: the repository now lives at [tangled.org/aaronrussell.dev/beamlet](https://tangled.org/aaronrussell.dev/beamlet). Releases continue on Hex as before.
@@ -45,6 +47,7 @@ First public release of Beamlet, an Elixir server that AI agents build from the 
 
 ---
 
-[Unreleased]: https://tangled.org/aaronrussell.dev/beamlet/compare/v0.1.1...main
+[Unreleased]: https://tangled.org/aaronrussell.dev/beamlet/compare/v0.1.2...main
+[0.1.2]: https://tangled.org/aaronrussell.dev/beamlet/tags/v0.1.2
 [0.1.1]: https://tangled.org/aaronrussell.dev/beamlet/tags/v0.1.1
 [0.1.0]: https://tangled.org/aaronrussell.dev/beamlet/tags/v0.1.0
