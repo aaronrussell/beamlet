@@ -40,7 +40,8 @@ Grouped by area.
 
 ### Platform
 
-- **The modern-era MCP protocol** (2026-07-28). Anubis 2.0 is legacy-era and current clients negotiate it. Waits on Anubis.
+- **The modern-era MCP protocol** (2026-07-28). Anubis 2.0 is legacy-era and current clients negotiate it. Anubis 2.1 added the stateless 2026-07-28 era and 2.2 enables it by default for servers (2026-12-08), so this is now an upgrade to 2.2 with its own research: what changes for clients that negotiate the new era, whether `Beamlet.MCP.Plug` and the server's `authorize/2` hold as they are (the principal is per request, which suits stateless), the APIs 2.1 deprecated, and checks against Claude and ChatGPT as well as the suite. Revisit the hardening note on Anubis session state holding `req_headers` while there.
+- **pbkdf2_elixir 3.0** (2026-12-08). A major version, so it needs the requirement changed, and it hashes the owner's password. Research first: what the release changes, and whether hashes already in `beamlet.db` still verify, since a deployed beamlet's owner must still be able to sign in.
 - **`BEAMLET_URL` from the platform** (2026-10-05). When it is unset, `runtime.exs` falls back to an address from a variable the platform sets, `https://$FLY_APP_NAME.fly.dev` on Fly and the like elsewhere, `BEAMLET_URL` always winning. The Fly guide loses its `fly secrets set` step.
 - **A session plug for embedders.** At the head of the app's pipeline, raising when the session is already fetched, enforcing design § Web's precondition. Once embedding is settled.
 
@@ -70,6 +71,7 @@ Signals, each with what would make it an item.
 - At prompt 10 of the walkthrough, GPT 6 Luna passed the outbound guard's refusal on without its `Host.Router.call/4` pointer. If another model drops it, the pointer leads the message.
 - A model cleared `schema_migrations` in raw SQL after the migration bug and the rollback hint, both since fixed, misled it. If it recurs, the copy warns against it.
 - On Raycast, a LiveView was twice styled with a `<style>` block filled by `{stylesheet()}`, which HEEx does not interpolate. If it recurs, `Host.Web` says so.
+- ecto_sql 3.15 raises on column options it does not list, which includes `check:`, an option ecto_sqlite3 documents and implements and the users migration uses for the single owner; no beamlet boots on it, so the lock holds ecto_sql at 3.14 (2026-12-08). Agent migrations using `check:` would fail the same way. When a patch to either package restores it, update; if neither does, rewrite that migration's table with `execute` and raw SQL.
 - Not reached by the walkthrough, so first met in real use: on Docker, a hand-edit quarantine and the agent's recovery, `tokens.delete` cutting a connected client off, a restart and `beamlet reset`; any model but GPT 6 Luna on the later prompts, the guardrails and a restricted token; `fly deploy` with the `0.1` tag picking up a patch. What breaks becomes a 0.1.x fix.
 
 ## Ideas
