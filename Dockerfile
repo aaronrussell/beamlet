@@ -10,6 +10,11 @@ ARG RUNNER_IMAGE="debian:${DEBIAN_VERSION}"
 
 FROM ${BUILDER_IMAGE} AS builder
 
+# An emulated build, such as amd64 on Apple silicon, passes
+# `+JMsingle true`: without it the JIT cannot start under emulation.
+# It reaches the build's own BEAM only, not the image.
+ARG ERL_FLAGS
+
 RUN apt-get update -y && \
     apt-get install -y build-essential git && \
     apt-get clean && rm -f /var/lib/apt/lists/*_*

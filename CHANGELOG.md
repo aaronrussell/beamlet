@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 
 - The source has moved to Tangled: the repository now lives at [tangled.org/aaronrussell.dev/beamlet](https://tangled.org/aaronrussell.dev/beamlet). Releases continue on Hex as before.
+- The Docker image has moved to Docker Hub as `docker.io/aaronrussell/beamlet`, for amd64 and arm64 as before. The GitHub Container Registry image is no longer available.
 
 ## [0.1.1] - 2026-10-09
 

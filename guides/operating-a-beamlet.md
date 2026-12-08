@@ -74,7 +74,7 @@ The databases are SQLite files, which any SQLite tool can open.
 The `0.1` tag follows the newest 0.1 release. To move to it, or to a new version, pull the image and start a new container on the same volume:
 
 ```shell
-docker pull ghcr.io/aaronrussell/beamlet:0.1
+docker pull docker.io/aaronrussell/beamlet:0.1
 docker stop my-beamlet
 docker rm my-beamlet
 ```

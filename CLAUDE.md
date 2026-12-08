@@ -24,8 +24,8 @@ guides/              the hexdocs extras: the operator's guides,
 Dockerfile           builds and runs the server; context is the repo root
 .tangled/workflows/  ci.yml on main and PRs: the library and the
                      server as two workflows
-.github/workflows/   release.yml on a version tag, and the old
-                     ci.yml it calls
+bin/publish-image    builds the image for amd64 and arm64 and
+                     pushes it to Docker Hub, run by hand on a tag
 ```
 
 Two audiences, two surfaces: `Host.*` is what agent code reads and calls; `Beamlet.*` is what the operator and the embedding host use. Keep them apart.

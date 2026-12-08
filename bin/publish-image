@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# Builds the standalone server's image for amd64 and arm64 and pushes
+# it to Docker Hub, tagged for the version tag on HEAD. Run it from a
+# clean checkout of the tagged commit, signed in with `docker login`.
+#
+#   bin/publish-image            build both platforms and push
+#   bin/publish-image --dry-run  build both platforms, push nothing
+#
+# A release is tagged with its version and its minor (0.1.2, 0.1) and
+# moves latest; a pre-release (0.2.0-rc.1) gets its version alone; the
+# major tag waits for 1.0.
+set -euo pipefail
+
+IMAGE=docker.io/aaronrussell/beamlet
+SOURCE=https://tangled.org/aaronrussell.dev/beamlet
+BUILDER=beamlet
+PLATFORMS=linux/amd64,linux/arm64
+
+die() {
+  echo "publish-image: $*" >&2
+  exit 1
+}
+
+cd "$(dirname "$0")/.."
+
+dry_run=false
+case "${1:-}" in
+  "") ;;
+  --dry-run) dry_run=true ;;
+  *) die "usage: bin/publish-image [--dry-run]" ;;
+esac
+
+[ -z "$(git status --porcelain)" ] ||
+  die "the working tree has changes: commit or stash them, so the image is the tagged commit"
+
+tag=$(git describe --exact-match --tags --match 'v[0-9]*' HEAD 2>/dev/null) ||
+  die "HEAD has no version tag: check out the tag to publish, e.g. git checkout v0.1.2"
+
+[[ $tag =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]] ||
+  die "$tag is not a version tag like v0.1.2 or v0.2.0-rc.1"
+major=${BASH_REMATCH[1]}
+minor=${BASH_REMATCH[2]}
+pre=${BASH_REMATCH[4]}
+version=${tag#v}
+
+# The server's mix.exs reads its version from the library's.
+mix_version=$(sed -nE 's/^ *@version "([^"]+)".*/\1/p' mix.exs)
+[ "$mix_version" = "$version" ] ||
+  die "mix.exs says $mix_version but the tag is $tag"
+
+tags=("$IMAGE:$version")
+if [ -z "$pre" ]; then
+  tags+=("$IMAGE:$major.$minor")
+  [ "$major" = 0 ] || tags+=("$IMAGE:$major")
+  tags+=("$IMAGE:latest")
+fi
+
+# Multi-platform builds need a builder of their own; Docker Desktop's
+# default cannot push one image for two platforms.
+docker buildx inspect "$BUILDER" >/dev/null 2>&1 ||
+  docker buildx create --name "$BUILDER" --driver docker-container >/dev/null
+
+echo "Publishing $tag for $PLATFORMS as:"
+printf '  %s\n' "${tags[@]}"
+
+if $dry_run; then
+  echo "Dry run: building only, nothing is pushed."
+  output=()
+else
+  read -r -p "Build and push? [y/N] " answer
+  [ "$answer" = y ] || [ "$answer" = Y ] || die "stopped, nothing pushed"
+  output=(--push)
+fi
+
+tag_args=()
+for t in "${tags[@]}"; do tag_args+=(--tag "$t"); done
+
+docker buildx build \
+  --builder "$BUILDER" \
+  --platform "$PLATFORMS" \
+  --pull \
+  --build-arg "ERL_FLAGS=+JMsingle true" \
+  --label "org.opencontainers.image.source=$SOURCE" \
+  --label "org.opencontainers.image.version=$version" \
+  --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+  "${tag_args[@]}" \
+  ${output[@]+"${output[@]}"} \
+  .
+
+if ! $dry_run; then
+  docker buildx imagetools inspect "$IMAGE:$version"
+fi

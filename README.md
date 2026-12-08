@@ -35,7 +35,7 @@ docker run -d \
   -p 4000:4000 \
   -v beamlet_data:/data \
   -e BEAMLET_URL=http://localhost:4000 \
-  ghcr.io/aaronrussell/beamlet:0.1
+  docker.io/aaronrussell/beamlet:0.1
 ```
 
 Set your email and password:

@@ -20,7 +20,7 @@ Sign in and connect your client from the home page. The rest of this guide takes
 
 ```toml
 [build]
-  image = "ghcr.io/aaronrussell/beamlet:0.1"
+  image = "docker.io/aaronrussell/beamlet:0.1"
 
 [[mounts]]
   source = "beamlet_data"
