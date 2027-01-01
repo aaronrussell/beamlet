@@ -3,7 +3,7 @@ defmodule Beamlet.MixProject do
 
   @name "Beamlet"
   @description "An Elixir server that AI agents build from the inside, over MCP."
-  @version "0.1.2"
+  @version "0.1.3"
   @source_url "https://tangled.org/aaronrussell.dev/beamlet"
 
   def project do

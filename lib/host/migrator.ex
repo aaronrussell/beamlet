@@ -33,9 +33,9 @@ defmodule Host.Migrator do
   history.
 
   To change a migration that has run, `rollback/0`, replace it and
-  `migrate/0` again. SQLite cannot change a column's type or drop a
-  constraint: create a new table, copy the rows with an insert from
-  a select, drop the old table and rename the new one.
+  `migrate/0` again. SQLite cannot change a column's type:
+  create a new table, copy the rows with an insert from a select,
+  drop the old table and rename the new one.
   """
 
   alias Beamlet.Migrations

@@ -6,9 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+## [0.1.3] - 2027-01-01
+
 ### Added
 
-- Beamlet speaks the 2026-07-28 revision of MCP.  Clients that support it use it, and older clients connect as before. On the new protocol a client can run several tools at once, and a tool stops when its client disconnects.
+- Beamlet speaks the 2026-07-28 revision of MCP. Clients that support it use it, and older clients connect as before. On the new protocol a client can run several tools at once, and a tool stops when its client disconnects.
 
 ### Changed
 
@@ -61,7 +63,8 @@ First public release of Beamlet, an Elixir server that AI agents build from the 
 
 ---
 
-[Unreleased]: https://tangled.org/aaronrussell.dev/beamlet/compare/v0.1.2...main
+[Unreleased]: https://tangled.org/aaronrussell.dev/beamlet/compare/v0.1.3...main
+[0.1.3]: https://tangled.org/aaronrussell.dev/beamlet/tags/v0.1.3
 [0.1.2]: https://tangled.org/aaronrussell.dev/beamlet/tags/v0.1.2
 [0.1.1]: https://tangled.org/aaronrussell.dev/beamlet/tags/v0.1.1
 [0.1.0]: https://tangled.org/aaronrussell.dev/beamlet/tags/v0.1.0
