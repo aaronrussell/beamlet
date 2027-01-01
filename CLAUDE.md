@@ -22,8 +22,9 @@ context/             design notes
 guides/              the hexdocs extras: the operator's guides,
                      with their images under assets/
 Dockerfile           builds and runs the server; context is the repo root
-.tangled/workflows/  ci.yml on main and PRs: the library and the
-                     server as two workflows
+.tangled/workflows/  ci.yml on main and PRs: the library on the newest
+                     and oldest Elixir, and the server
+.github/workflows/   ci.yml on PRs to the mirror: the newest Elixir only
 bin/publish-image    builds the image for amd64 and arm64 and
                      pushes it to Docker Hub, run by hand on a tag
 ```
@@ -42,11 +43,15 @@ mix format --check-formatted
 mix precommit                    # compile --warnings-as-errors, unused
                                  # deps check, format, test; run before
                                  # claiming done
+mix ci                           # the same checks without changing files,
+                                 # bar the stylesheet; what CI runs
 cd server && mix precommit       # the same for the server, with its
-                                 # own tests
+                                 # own tests; it has `mix ci` too
 ```
 
 Run the affected tests while working and `mix precommit` before claiming done, and the server's too when a change reaches `server/` or what it serves.
+
+CI tests the newest and oldest supported Elixir, each on the newest OTP it supports. Tangled (pushes to main, PRs and manual runs) runs three workflows: `latest` is `mix ci` and `mix hex.audit` on the library, `oldest` is the library's tests alone, and `server` is `latest` for the server, apart so that each fits Tangled's five-minute limit. GitHub (PRs only) runs `latest` and `server`, so change their steps in both `ci.yml` files together. CI does not check that `priv/static/app.css` is current, since the tailwind binary does not run on NixOS; `mix precommit` rebuilds it. Raise the minimum Elixir when a dependency or feature needs it, not on each Elixir release.
 
 ## Rules
 

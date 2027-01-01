@@ -1,18 +1,22 @@
-# The library and the server run as two workflows, side by side,
-# because each must finish inside Tangled's five-minute limit.
+# Checks pushes and pull requests. Tests the newest and oldest supported
+# Elixir, each on the latest OTP it supports.
+# Mirrors the `latest` and `server` workflows in `.github/workflows/ci.yml`.
 #
-# These are `mix precommit`'s steps as checks, without the stylesheet
-# rebuild: the tailwind binary the tailwind package downloads is built
-# for a glibc layout that NixOS does not have.
+# `unstable#` resolves against nixpkgs-unstable rather than the image's own
+# nixpkgs revision, which may predate the newest OTP and Elixir.
+#
+# The tests need `git`, which the code audit shells out to.
 workflows:
-  beamlet:
+  # Every check, on the newest Elixir.
+  latest:
     when:
       - event: [push, pull_request]
         branch: main
+      - event: manual
     engine: microvm
     image: nixos
     dependencies:
-      - unstable#beam.packages.erlang_29.elixir_1_20
+      - "unstable#beam.packages.erlang_29.elixir_1_20"
       - git
     environment:
       MIX_ENV: test
@@ -22,25 +26,45 @@ workflows:
         command: mix local.hex --force && mix local.rebar --force
       - name: Fetch deps
         command: mix deps.get
+      - name: Lint and test
+        command: mix ci
+      # Last, so a new advisory does not hide the test results.
       - name: Audit deps
         command: mix hex.audit
-      - name: Compile
-        command: mix compile --warnings-as-errors
-      - name: Check for unused deps
-        command: mix deps.unlock --check-unused
-      - name: Check formatting
-        command: mix format --check-formatted
+
+  # Tests only, on the oldest supported Elixir.
+  oldest:
+    when:
+      - event: [push, pull_request]
+        branch: main
+      - event: manual
+    engine: microvm
+    image: nixos
+    dependencies:
+      - "unstable#beam.packages.erlang_28.elixir_1_19"
+      - git
+    environment:
+      MIX_ENV: test
+      LANG: C.UTF-8
+    steps:
+      - name: Install Hex and Rebar
+        command: mix local.hex --force && mix local.rebar --force
+      - name: Fetch deps
+        command: mix deps.get
       - name: Test
         command: mix test
 
+  # The same as `latest` for the server, a separate Mix project. Its own
+  # workflow so that each finishes inside Tangled's five-minute limit.
   server:
     when:
       - event: [push, pull_request]
         branch: main
+      - event: manual
     engine: microvm
     image: nixos
     dependencies:
-      - unstable#beam.packages.erlang_29.elixir_1_20
+      - "unstable#beam.packages.erlang_29.elixir_1_20"
       - git
     environment:
       MIX_ENV: test
@@ -50,13 +74,7 @@ workflows:
         command: mix local.hex --force && mix local.rebar --force
       - name: Fetch deps
         command: cd server && mix deps.get
+      - name: Lint and test
+        command: cd server && mix ci
       - name: Audit deps
         command: cd server && mix hex.audit
-      - name: Compile
-        command: cd server && mix compile --warnings-as-errors
-      - name: Check for unused deps
-        command: cd server && mix deps.unlock --check-unused
-      - name: Check formatting
-        command: cd server && mix format --check-formatted
-      - name: Test
-        command: cd server && mix test

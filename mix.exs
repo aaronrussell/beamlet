@@ -30,7 +30,7 @@ defmodule Beamlet.MixProject do
 
   def cli do
     [
-      preferred_envs: [precommit: :test]
+      preferred_envs: [precommit: :test, ci: :test]
     ]
   end
 
@@ -42,6 +42,15 @@ defmodule Beamlet.MixProject do
         "deps.unlock --unused",
         "assets.build",
         "format",
+        "test"
+      ],
+      # The same checks as precommit, failing where it would fix. The
+      # stylesheet goes unchecked: the tailwind binary does not run on
+      # NixOS, where Tangled runs this.
+      ci: [
+        "deps.unlock --check-unused",
+        "format --check-formatted",
+        "compile --warnings-as-errors",
         "test"
       ]
     ]
