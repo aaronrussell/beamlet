@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Beamlet is now compatible with Ecto SQL 3.15.
 - Dependencies are updated past their latest security advisories.
 
+### Fixed
+
+- A token's secret is no longer written to the log when an MCP request times out.
+
 ## [0.1.2] - 2026-12-08
 
 ### Changed

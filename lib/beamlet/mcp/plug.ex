@@ -21,6 +21,10 @@ defmodule Beamlet.MCP.Plug do
   # into the frame every server callback receives. Identity is per
   # request: nothing is remembered between one request and the next.
   #
+  # The `Authorization` header goes no further than this plug. The
+  # transport passes the request headers on to its session and logs
+  # them when a request times out, so the secret would be logged too.
+  #
   # This is where the beamlet's two OAuth roles meet the transport
   # (`Beamlet.OAuth`). A request with no token, another scheme, a secret
   # that matches no token, or an `oauth` token past its expiry is a 401
@@ -59,6 +63,7 @@ defmodule Beamlet.MCP.Plug do
          {:ok, token} <- Tokens.authenticate(secret),
          :ok <- declared(token) do
       conn
+      |> delete_req_header("authorization")
       |> assign(:principal, Principal.from_token(token))
       |> StreamableHTTP.Plug.call(%{transport_opts | timeout: Config.mcp()[:request_timeout]})
     else

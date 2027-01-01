@@ -30,7 +30,7 @@ So the token is the boundary. What a token reaches past its policy is what the o
 
 ## 3. The boundary it holds
 
-- **The token edge.** `Beamlet.MCP.Plug` hashes the bearer, looks it up, checks an OAuth token's expiry and that its policy is still declared, and builds the principal fresh on every request; only Beamlet's own tokens are valid (design § Login and OAuth, § The owner, tokens and principals).
+- **The token edge.** `Beamlet.MCP.Plug` hashes the bearer, looks it up, checks an OAuth token's expiry and that its policy is still declared, and builds the principal fresh on every request; only Beamlet's own tokens are valid. It drops the `Authorization` header before the transport, which logs request headers when a request times out (design § Login and OAuth, § The owner, tokens and principals).
 - **Secrets.** Tokens, refresh tokens, session secrets and OAuth codes are random, shown once and stored as SHA-256 hashes. The server's `filter_parameters` keeps the password, `code`, `code_verifier` and `refresh_token` out of the logs.
 - **OAuth.** S256-only PKCE; single-use codes bound to client, redirect, policy and resource; exact redirect matching, except that a listed loopback URI matches either loopback host on any port (RFC 8252); no script-capable redirect schemes; refresh rotation as a compare-and-swap, so a refresh secret redeems once.
 - **Sign-in.** A dummy verify keeps timing flat for an unknown email, a missing owner and a wrong password, and a password over 128 bytes is refused before hashing.

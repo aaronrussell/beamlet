@@ -40,7 +40,7 @@ Grouped by area.
 
 ### Platform
 
-- **The modern-era MCP protocol** (2026-07-28). Anubis 2.0 is legacy-era and current clients negotiate it. Anubis 2.1 added the stateless 2026-07-28 era and 2.2 enables it by default for servers (2026-12-08), so this is now an upgrade to 2.2 with its own research: what changes for clients that negotiate the new era, whether `Beamlet.MCP.Plug` and the server's `authorize/2` hold as they are (the principal is per request, which suits stateless), the APIs 2.1 deprecated, and checks against Claude and ChatGPT as well as the suite. Revisit the hardening note on Anubis session state holding `req_headers` while there.
+- **The modern-era MCP protocol** (2026-07-28). Anubis 2.0 is legacy-era and current clients negotiate it. Anubis 2.1 added the stateless 2026-07-28 era and 2.2 enables it by default for servers (2026-12-08), so this is now an upgrade to 2.2 with its own research: what changes for clients that negotiate the new era, whether `Beamlet.MCP.Plug` and the server's `authorize/2` hold as they are (the principal is per request, which suits stateless), the APIs 2.1 deprecated, and checks against Claude and ChatGPT as well as the suite.
 - **pbkdf2_elixir 3.0** (2026-12-08). A major version, so it needs the requirement changed, and it hashes the owner's password. Research first: what the release changes, and whether hashes already in `beamlet.db` still verify, since a deployed beamlet's owner must still be able to sign in.
 - **`BEAMLET_URL` from the platform** (2026-10-05). When it is unset, `runtime.exs` falls back to an address from a variable the platform sets, `https://$FLY_APP_NAME.fly.dev` on Fly and the like elsewhere, `BEAMLET_URL` always winning. The Fly guide loses its `fly secrets set` step.
 - **A session plug for embedders.** At the head of the app's pipeline, raising when the session is already fetched, enforcing design § Web's precondition. Once embedding is settled.
@@ -51,7 +51,6 @@ Security minors from the review (2026-10-01):
 
 - The PKCE `code_verifier` is not checked for length and charset (RFC 7636: 43 to 128 unreserved characters).
 - Refresh reuse goes unflagged: a thief who redeems first keeps the token. Detection needs previous refresh hashes kept.
-- Anubis session state holds `req_headers`, so a session crash report could log the bearer. Unconfirmed.
 - The server's `Plug.RewriteOn` trusts `x-forwarded-proto` from any client when no proxy sits in front.
 
 Code server and stdlib:
