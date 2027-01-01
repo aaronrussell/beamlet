@@ -7,6 +7,10 @@ defmodule Beamlet.MCPClient do
   client carrying the session id and the secret, since every request
   sends both. `rpc/3` with `nil` sends neither, for tests of the
   unauthenticated path.
+
+  `stateless/1` returns a client of the 2026-07-28 protocol instead,
+  which has no handshake and no session: each request names its
+  version and method in headers and carries its metadata in `_meta`.
   """
 
   import ExUnit.Assertions
@@ -15,14 +19,19 @@ defmodule Beamlet.MCPClient do
 
   alias Beamlet.Token
 
-  defstruct [:session_id, :secret]
+  defstruct [:session_id, :secret, stateless: false]
 
-  @typedoc "An initialized client: the session and the secret it authenticates with."
-  @type t :: %__MODULE__{session_id: String.t() | nil, secret: String.t() | nil}
+  @typedoc "A client: the secret it authenticates with, and its session unless it is stateless."
+  @type t :: %__MODULE__{
+          session_id: String.t() | nil,
+          secret: String.t() | nil,
+          stateless: boolean()
+        }
 
   @plug_opts Beamlet.MCP.Plug.init([])
   @session_header "mcp-session-id"
   @protocol_version "2025-06-18"
+  @stateless_version "2026-07-28"
 
   @doc "Initializes a session with the token's secret; returns the client and the initialize result."
   @spec initialize(Token.t()) :: {t(), map()}
@@ -39,6 +48,12 @@ defmodule Beamlet.MCPClient do
     client = %__MODULE__{session_id: session_id, secret: secret}
     assert notify(client, "notifications/initialized").status == 202
     {client, result}
+  end
+
+  @doc "A client of the stateless protocol, authenticating with the token's secret."
+  @spec stateless(Token.t()) :: t()
+  def stateless(%Token{secret: secret}) when is_binary(secret) do
+    %__MODULE__{secret: secret, stateless: true}
   end
 
   @doc "Lists the server's tools."
@@ -67,12 +82,33 @@ defmodule Beamlet.MCPClient do
     post(client, %{jsonrpc: "2.0", method: method, params: params})
   end
 
+  defp post(%__MODULE__{stateless: true} = client, body) do
+    body = put_in(body, [:params, :_meta], stateless_meta())
+
+    conn(:post, "/", JSON.encode!(body))
+    |> put_req_header("content-type", "application/json")
+    |> put_req_header("accept", "application/json, text/event-stream")
+    |> put_req_header("mcp-protocol-version", @stateless_version)
+    |> put_req_header("mcp-method", body.method)
+    |> put_optional_header("mcp-name", body.params[:name])
+    |> put_client_headers(client)
+    |> Beamlet.MCP.Plug.call(@plug_opts)
+  end
+
   defp post(client, body) do
     conn(:post, "/", JSON.encode!(body))
     |> put_req_header("content-type", "application/json")
     |> put_req_header("accept", "application/json")
     |> put_client_headers(client)
     |> Beamlet.MCP.Plug.call(@plug_opts)
+  end
+
+  defp stateless_meta do
+    %{
+      "io.modelcontextprotocol/protocolVersion" => @stateless_version,
+      "io.modelcontextprotocol/clientCapabilities" => %{},
+      "io.modelcontextprotocol/clientInfo" => %{name: "test", version: "0"}
+    }
   end
 
   defp put_client_headers(conn, nil), do: conn

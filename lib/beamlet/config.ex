@@ -164,9 +164,9 @@ defmodule Beamlet.Config do
     end
   end
 
-  # The transport's timeout answers "Server unavailable" and leaves
-  # the request running, so a tool's own timeout, whose error says
-  # what happened, must fire first.
+  # The transport's timeout answers only "Server unavailable", so a
+  # tool's own timeout, whose error says what happened, must fire
+  # first.
   defp validate_request_timeout! do
     request_timeout = mcp()[:request_timeout]
     eval_timeout = eval()[:timeout]

@@ -104,21 +104,25 @@ defmodule Beamlet.MCP.PlugTest do
 
   @tag :capture_log
   test "the transport waits the configured request timeout, read per request", %{token: token} do
-    conn = time_out(token)
+    {client, _result} = MCPClient.initialize(token)
+    conn = time_out(client)
 
     assert %{"error" => %{"data" => %{"message" => "Server unavailable"}}} =
              JSON.decode!(conn.resp_body)
   end
 
   test "a request that times out is logged without the token's secret", %{token: token} do
-    log = capture_log(fn -> time_out(token) end)
+    {session, _result} = MCPClient.initialize(token)
 
-    assert log =~ "tools/call"
-    refute log =~ token.secret
+    for client <- [session, MCPClient.stateless(token)] do
+      log = capture_log(fn -> time_out(client) end)
+
+      assert log =~ "tools/call"
+      refute log =~ token.secret
+    end
   end
 
-  defp time_out(token) do
-    {client, _result} = MCPClient.initialize(token)
+  defp time_out(client) do
     Application.put_env(:beamlet, :mcp, request_timeout: 50)
     on_exit(fn -> Application.delete_env(:beamlet, :mcp) end)
 

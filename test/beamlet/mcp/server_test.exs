@@ -204,6 +204,99 @@ defmodule Beamlet.MCP.ServerTest do
     end
   end
 
+  describe "the stateless protocol" do
+    test "discovery returns the server info, versions and instructions, and no session", %{
+      token: token
+    } do
+      conn = token |> MCPClient.stateless() |> MCPClient.rpc("server/discover", %{})
+
+      assert conn.status == 200
+      assert Plug.Conn.get_resp_header(conn, "mcp-session-id") == []
+      assert %{"result" => result} = JSON.decode!(conn.resp_body)
+      assert result["_meta"]["io.modelcontextprotocol/serverInfo"]["name"] == "beamlet"
+      assert result["supportedVersions"] == ["2026-07-28"]
+      assert result["instructions"] == Server.server_instructions()
+    end
+
+    @tag policies: [restricted: [tools: [:eval]]]
+    test "each request gets the tools of its own token's policy", %{token: token} do
+      {:ok, restricted} = Tokens.create(name: "phone", policy: "restricted")
+      restricted = MCPClient.stateless(restricted)
+
+      assert Enum.map(MCPClient.list_tools(restricted), & &1["name"]) == ["eval"]
+
+      assert Enum.map(MCPClient.list_tools(MCPClient.stateless(token)), & &1["name"]) ==
+               ["define", "eval", "patch"]
+
+      assert %{"isError" => false, "content" => [%{"text" => "=> 2"}]} =
+               MCPClient.call_tool(restricted, "eval", %{code: "1 + 1"})
+    end
+
+    @tag policies: [restricted: [tools: [:eval]]]
+    @tag :capture_log
+    test "a call to a tool the policy withholds is an unknown tool" do
+      {:ok, token} = Tokens.create(name: "phone", policy: "restricted")
+
+      conn =
+        token
+        |> MCPClient.stateless()
+        |> MCPClient.rpc("tools/call", %{name: "define", arguments: %{modules: []}})
+
+      assert conn.status == 200
+
+      assert %{"error" => %{"code" => -32602, "data" => %{"message" => "Tool not found: define"}}} =
+               JSON.decode!(conn.resp_body)
+    end
+
+    @tag policies: [probe: [allow: [Kernel, Process]]]
+    @tag :capture_log
+    test "the evaluation stops when its request goes away" do
+      {request, evaluating} = start_evaluation()
+      Process.exit(request, :kill)
+      assert_receive {:DOWN, ^evaluating, :process, _pid, :killed}, 5_000
+    end
+
+    @tag policies: [probe: [allow: [Kernel, Process]]]
+    @tag :capture_log
+    test "the evaluation stops when its request times out" do
+      Application.put_env(:beamlet, :mcp, request_timeout: 1_000)
+      on_exit(fn -> Application.delete_env(:beamlet, :mcp) end)
+
+      {_request, evaluating} = start_evaluation()
+      assert_receive {:DOWN, ^evaluating, :process, _pid, :killed}, 5_000
+      assert_receive {:answered, conn}, 5_000
+      assert conn.status == 500
+      assert conn.resp_body =~ "Server unavailable"
+    end
+
+    # Returns the process making the request and a monitor on the one
+    # evaluating its code, which waits a minute unless it is stopped.
+    defp start_evaluation do
+      {:ok, token} = Tokens.create(name: "phone", policy: "probe")
+      client = MCPClient.stateless(token)
+      test = self()
+      Process.register(test, :eval_probe)
+
+      code = """
+      send(:eval_probe, {:evaluating, self()})
+
+      receive do
+      after
+        60_000 -> :ok
+      end
+      """
+
+      {:ok, request} =
+        Task.start(fn ->
+          conn = MCPClient.rpc(client, "tools/call", %{name: "eval", arguments: %{code: code}})
+          send(test, {:answered, conn})
+        end)
+
+      assert_receive {:evaluating, evaluating}, 5_000
+      {request, Process.monitor(evaluating)}
+    end
+  end
+
   describe "under a policy" do
     @tag policies: [restricted: [tools: [:eval]]]
     test "lists only the tools the policy grants" do

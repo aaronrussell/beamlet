@@ -14,6 +14,9 @@ defmodule Beamlet.MCP.Server do
   Every request needs a token, and the token's policy decides which
   of the tools the client sees.
 
+  It serves the stateless 2026-07-28 revision of the protocol, and the
+  session-based revisions back to 2025-03-26 for older clients.
+
   ## Configuration
 
       config :beamlet, mcp: [request_timeout: 90_000]
