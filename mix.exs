@@ -71,7 +71,7 @@ defmodule Beamlet.MixProject do
       {:jason, "~> 1.4"},
       {:lazy_html, "~> 0.1", only: :test},
       {:makeup_json, ">= 0.0.0", only: :dev, runtime: false},
-      {:pbkdf2_elixir, "~> 2.3"},
+      {:pbkdf2_elixir, "~> 2.3 or ~> 3.0"},
       {:phoenix, "~> 1.8"},
       {:phoenix_html, "~> 4.3"},
       {:phoenix_live_view, "~> 1.2"},

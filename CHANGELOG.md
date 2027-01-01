@@ -8,11 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-- Your beamlet speaks the 2026-07-28 revision of MCP, which has no sessions. Clients that support it use it by themselves, and older clients connect as before. On the new protocol a client can run several tools at once, and a tool stops when its client disconnects.
+- Beamlet speaks the 2026-07-28 revision of MCP.  Clients that support it use it, and older clients connect as before. On the new protocol a client can run several tools at once, and a tool stops when its client disconnects.
 
 ### Changed
 
 - Beamlet is now compatible with Ecto SQL 3.15.
+- Beamlet is now compatible with pbkdf2_elixir 3.0. Existing passwords keep working.
 - Dependencies are updated past their latest security advisories.
 
 ### Fixed
