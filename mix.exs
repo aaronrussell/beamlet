@@ -64,7 +64,7 @@ defmodule Beamlet.MixProject do
     [
       {:anubis_mcp, "~> 2.0"},
       {:ecto_sql, "~> 3.14"},
-      {:ecto_sqlite3, "~> 0.24"},
+      {:ecto_sqlite3, "~> 0.27"},
       {:ex_doc, "~> 0.40", only: :dev, runtime: false, warn_if_outdated: true},
       {:exqlite, "~> 0.41"},
       {:inet_cidr, "~> 1.0"},

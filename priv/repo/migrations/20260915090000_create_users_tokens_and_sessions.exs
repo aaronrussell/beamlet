@@ -3,11 +3,13 @@ defmodule Beamlet.Repo.Migrations.CreateUsersTokensAndSessions do
 
   def change do
     create table(:users, primary_key: false) do
-      add :id, :integer, primary_key: true, check: %{name: "one_user", expr: "id = 1"}
+      add :id, :integer, primary_key: true
       add :email, :string, null: false
       add :password_hash, :string, null: false
       timestamps()
     end
+
+    create constraint(:users, :one_user, check: "id = 1")
 
     create table(:tokens) do
       add :kind, :string, null: false

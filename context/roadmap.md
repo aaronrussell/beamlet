@@ -71,7 +71,6 @@ Signals, each with what would make it an item.
 - At prompt 10 of the walkthrough, GPT 6 Luna passed the outbound guard's refusal on without its `Host.Router.call/4` pointer. If another model drops it, the pointer leads the message.
 - A model cleared `schema_migrations` in raw SQL after the migration bug and the rollback hint, both since fixed, misled it. If it recurs, the copy warns against it.
 - On Raycast, a LiveView was twice styled with a `<style>` block filled by `{stylesheet()}`, which HEEx does not interpolate. If it recurs, `Host.Web` says so.
-- ecto_sql 3.15 raises on column options it does not list, which includes `check:`, an option ecto_sqlite3 documents and implements and the users migration uses for the single owner; no beamlet boots on it, so the lock holds ecto_sql at 3.14 (2026-12-08). Agent migrations using `check:` would fail the same way. When a patch to either package restores it, update; if neither does, rewrite that migration's table with `execute` and raw SQL.
 - Not reached by the walkthrough, so first met in real use: on Docker, a hand-edit quarantine and the agent's recovery, `tokens.delete` cutting a connected client off, a restart and `beamlet reset`; any model but GPT 6 Luna on the later prompts, the guardrails and a restricted token; `fly deploy` with the `0.1` tag picking up a patch. What breaks becomes a 0.1.x fix.
 
 ## Ideas
